@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Situação do Aluno</title>
+</head>
+<body>
+  <h2 style="color: brown;">Faculdade Uniesp</h2>
+
+  <label>Número de aulas do semestre:</label>
+  <input type="number" id="aulas"><br><br>
+
+  <label>Número de faltas do aluno:</label>
+  <input type="number" id="faltas"><br><br>
+
+  <label>Primeira nota (P1):</label>
+  <input type="number" step="0.1" id="p1"><br><br>
+
+  <label>Segunda nota (P2):</label>
+  <input type="number" step="0.1" id="p2"><br><br>
+
+  <div id="recuperacaoDiv" style="display:none;">
+    <label>Nota da recuperação:</label>
+    <input type="number" step="0.1" id="rec"><br><br>
+  </div>
+
+  <button onclick="calcular()">Calcular Situação</button>
+
+  <h3>Resultado:</h3>
+  <pre id="resultado"></pre>
+
+  <script>
+    function calcular() {
+      const aulas = parseInt(document.getElementById("aulas").value);
+      const faltas = parseInt(document.getElementById("faltas").value);
+      const p1 = parseFloat(document.getElementById("p1").value);
+      const p2 = parseFloat(document.getElementById("p2").value);
+      const recInput = document.getElementById("rec");
+
+      let resultado = "";
+      const frequencia = ((aulas - faltas) / aulas) * 100;
+      let media = (p1 + p2) / 2;
+      let situacao = "";
+
+      if (frequencia < 75) {
+        situacao = "Reprovado por falta";
+      } else {
+        if (media >= 7) {
+          situacao = "Aprovado";
+        } else if (media >= 5 && media < 7) {
+          // Mostra campo de recuperação
+          document.getElementById("recuperacaoDiv").style.display = "block";
+          if (recInput.value) {
+            const rec = parseFloat(recInput.value);
+            media = (media + rec) / 2;
+            situacao = (media >= 5) ? "Aprovado após recuperação" : "Reprovado após recuperação";
+          } else {
+            situacao = "Necessita fazer a recuperação";
+          }
+        } else {
+          situacao = "Reprovado por nota";
+        }
+      }
+
+      resultado += "Número de aulas do semestre: " + aulas + "\n";
+      resultado += "Número de faltas do aluno: " + faltas + "\n";
+      resultado += "Percentual de presença do aluno: " + frequencia.toFixed(2) + "%\n";
+      resultado += "Primeira nota (P1): " + p1 + "\n";
+      resultado += "Segunda nota (P2): " + p2 + "\n";
+      if (recInput.value) {
+        resultado += "Nota complementar (recuperação): " + recInput.value + "\n";
+      }
+      resultado += "Situação final do aluno: " + situacao;
+
+      document.getElementById("resultado").textContent = resultado;
+    }
+  </script>
+</body>
+</html>
